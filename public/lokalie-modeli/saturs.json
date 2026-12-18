@@ -488,7 +488,7 @@
         }
       ]
     },
-    "cenu_piezime": "Aptuvenas ASV mazumtirdzniecības cenas dolāros (bez nodokļiem), 2026. gada decembrī. Atmiņas mikroshēmu deficīta dēļ 2026. gadā daudzu ierīču cenas pieauga 2–3 reizes, un dažādu avotu dati atšķiras. Pirms pirkšanas pārbaudi aktuālo cenu Latvijas veikalos."
+    "cenu_piezime": "Aptuvenas cenas eiro, pārrēķinātas no ASV mazumtirdzniecības cenām (bez nodokļiem) pēc ECB kursa 1 € = 1,0855 $ (10.12.2026). Latvijā cenās iekļauts PVN, tāpēc veikalos tās parasti ir augstākas. Atmiņas mikroshēmu deficīta dēļ 2026. gadā daudzu ierīču cenas pieauga 2–3 reizes, un dažādu avotu dati atšķiras. Pirms pirkšanas pārbaudi aktuālo cenu Latvijas veikalos."
   },
   "limeni": [
     {
@@ -534,12 +534,16 @@
         }
       ],
       "cena": {
-        "diapazons": "≈ 450 $ par videokarti",
-        "piemeri": "RTX 5060 (8 GB) ≈ 450 $.",
+        "diapazons": "≈ 410 € par videokarti",
+        "piemeri": "RTX 5060 (8 GB) ≈ 410 €.",
         "avoti": [
           {
             "nosaukums": "Capital and Compute (RTX 50)",
             "url": "https://capitalandcompute.net/gpu-prices/nvidia/"
+          },
+          {
+            "nosaukums": "ECB kurss (Banca d'Italia)",
+            "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261210"
           }
         ]
       }
@@ -582,8 +586,8 @@
         }
       ],
       "cena": {
-        "diapazons": "≈ 770–1 480 $ par videokarti",
-        "piemeri": "RTX 5060 Ti 16 GB ≈ 770–830 $; RTX 5070 Ti ≈ 1 300–1 480 $.",
+        "diapazons": "≈ 710–1 360 € par videokarti",
+        "piemeri": "RTX 5060 Ti 16 GB ≈ 710–760 €; RTX 5070 Ti ≈ 1 200–1 360 €.",
         "avoti": [
           {
             "nosaukums": "Tom's Hardware cenu izsekotājs",
@@ -592,6 +596,10 @@
           {
             "nosaukums": "Capital and Compute (RTX 50)",
             "url": "https://capitalandcompute.net/gpu-prices/nvidia/"
+          },
+          {
+            "nosaukums": "ECB kurss (Banca d'Italia)",
+            "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261210"
           }
         ]
       }
@@ -633,8 +641,8 @@
         }
       ],
       "cena": {
-        "diapazons": "≈ 1 400–7 100 $ par videokarti",
-        "piemeri": "Lietota RTX 3090 (24 GB) ≈ 1 400–1 700 $; RTX 5090 (32 GB) ≈ 6 500–7 100 $.",
+        "diapazons": "≈ 1 290–6 500 € par videokarti",
+        "piemeri": "Lietota RTX 3090 (24 GB) ≈ 1 290–1 570 €; RTX 5090 (32 GB) ≈ 6 000–6 500 €.",
         "avoti": [
           {
             "nosaukums": "lietotas RTX 3090 cenas",
@@ -643,6 +651,10 @@
           {
             "nosaukums": "Tom's Hardware cenu izsekotājs",
             "url": "https://www.tomshardware.com/pc-components/gpus/lowest-gpu-prices-tracking"
+          },
+          {
+            "nosaukums": "ECB kurss (Banca d'Italia)",
+            "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261210"
           }
         ]
       }
@@ -683,8 +695,8 @@
         }
       ],
       "cena": {
-        "diapazons": "≈ 5 000–14 000 $",
-        "piemeri": "DGX Spark 64 GB versija ≈ 5 000 $; divas RTX 5090 kartes ≈ 13 000–14 000 $ (tikai kartes, bez datora).",
+        "diapazons": "≈ 4 600–12 900 €",
+        "piemeri": "DGX Spark 64 GB versija ≈ 4 600 €; divas RTX 5090 kartes ≈ 12 000–12 900 € (tikai kartes, bez datora).",
         "avoti": [
           {
             "nosaukums": "DGX Spark cenu vēsture",
@@ -693,6 +705,10 @@
           {
             "nosaukums": "Tom's Hardware cenu izsekotājs",
             "url": "https://www.tomshardware.com/pc-components/gpus/lowest-gpu-prices-tracking"
+          },
+          {
+            "nosaukums": "ECB kurss (Banca d'Italia)",
+            "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261210"
           }
         ]
       }
@@ -728,8 +744,8 @@
         }
       ],
       "cena": {
-        "diapazons": "≈ 3 500–18 000 $",
-        "piemeri": "Ryzen AI Max+ 395 mini dators ar 128 GB ≈ 3 500–3 900 $; DGX Spark 128 GB ≈ 4 700–7 000 $ (avoti atšķiras); RTX PRO 6000 (96 GB) ≈ 15 000–18 000 $ par karti.",
+        "diapazons": "≈ 3 200–16 600 €",
+        "piemeri": "Ryzen AI Max+ 395 mini dators ar 128 GB ≈ 3 200–3 600 €; DGX Spark 128 GB ≈ 4 300–6 400 € (avoti atšķiras); RTX PRO 6000 (96 GB) ≈ 13 800–16 600 € par karti.",
         "avoti": [
           {
             "nosaukums": "Ryzen AI Max+ 395 mini datoru salīdzinājums",
@@ -746,6 +762,10 @@
           {
             "nosaukums": "TechSpot (RTX PRO 6000)",
             "url": "https://www.techspot.com/news/113460-nvidia-raises-rtx-pro-6000-blackwell-price-staggering.html"
+          },
+          {
+            "nosaukums": "ECB kurss (Banca d'Italia)",
+            "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261210"
           }
         ]
       }
@@ -781,8 +801,8 @@
         }
       ],
       "cena": {
-        "diapazons": "no ≈ 7 300 $ (lietots) līdz vairāk nekā 30 000 $",
-        "piemeri": "Lietots Mac Studio M3 Ultra ar 256 GB ≈ 7 300–10 000 $ (jaunu šo konfigurāciju Apple vairs nepārdod); serveris ar divām RTX PRO 6000 kartēm — vairāk nekā 30 000 $.",
+        "diapazons": "no ≈ 6 700 € (lietots) līdz vairāk nekā 27 000 €",
+        "piemeri": "Lietots Mac Studio M3 Ultra ar 256 GB ≈ 6 700–9 200 € (jaunu šo konfigurāciju Apple vairs nepārdod); serveris ar divām RTX PRO 6000 kartēm — vairāk nekā 27 000 €.",
         "avoti": [
           {
             "nosaukums": "Mac Studio cenu ceļvedis",
@@ -791,6 +811,10 @@
           {
             "nosaukums": "TechSpot (RTX PRO 6000)",
             "url": "https://www.techspot.com/news/113460-nvidia-raises-rtx-pro-6000-blackwell-price-staggering.html"
+          },
+          {
+            "nosaukums": "ECB kurss (Banca d'Italia)",
+            "url": "https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20261210"
           }
         ]
       }
