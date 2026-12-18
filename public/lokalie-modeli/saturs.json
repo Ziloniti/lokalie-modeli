@@ -24,7 +24,7 @@
     { "id": "ekosistemas", "teksts": "Ekosistēmas" },
     { "id": "riki", "teksts": "Rīki" },
     { "id": "sakums", "teksts": "Kā sākt" },
-    { "id": "viktorina", "teksts": "Viktorīna" },
+    { "id": "viktorina", "teksts": "Tests" },
     { "id": "avoti", "teksts": "Avoti" }
   ],
   "ievads": {
@@ -586,7 +586,7 @@
     ]
   },
   "viktorina": {
-    "virsraksts": "Viktorīna",
+    "virsraksts": "Tests",
     "ievads": "10 jautājumi. Pēc katras atbildes uzreiz redzēsi skaidrojumu.",
     "ui": {
       "jautajums_nr": "{n}. jautājums no {kopa}",
@@ -716,8 +716,7 @@
       { "nosaukums": "MLX-LM (GitHub)", "url": "https://github.com/ml-explore/mlx-lm" },
       { "nosaukums": "vLLM dokumentācija", "url": "https://docs.vllm.ai" },
       { "nosaukums": "vLLM (GitHub)", "url": "https://github.com/vllm-project/vllm" }
-    ],
-    "piezime": "Avoti pārējiem faktiem (AMD Radeon RX kartes, Intel Arc, NVIDIA Jetson AGX Orin un Thor): [JĀPAPILDINA]"
+    ]
   },
   "kajene": {
     "teksts": "Saturs: stāvoklis 2026. gada decembrī. Lapa neizmanto sīkdatnes un izsekošanu."
