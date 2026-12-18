@@ -1309,13 +1309,14 @@
       {
         "nosaukums": "Mac Studio M3 Ultra",
         "razotajs": "Apple",
-        "atmina": "96–256 GB*",
+        "atmina": "96 GB (256 GB – lietoti)*",
         "atmina_gb": [
           96,
           256
         ],
         "joslas_platums": "819 GB/s",
-        "raksturojums": "Ļoti lielu modeļu darbināšanai un pētniecībai."
+        "raksturojums": "Ļoti lielu modeļu darbināšanai un pētniecībai.",
+        "piezime": "Kopš 2026. gada maija Apple jaunu M3 Ultra pārdod tikai ar 96 GB; 256 GB versijas pieejamas tikai lietotas."
       }
     ],
     "piezimes": [
