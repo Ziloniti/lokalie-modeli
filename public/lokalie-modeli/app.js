@@ -367,8 +367,10 @@
       el('h3', null, L.nosaukums + (L.apraksts ? ' — ' + L.apraksts : '')),
       el('dl', { class: 'facts' },
         el('dt', null, e.diapazons), el('dd', null, rich(L.diapazons)),
-        el('dt', null, e.ietilpst), el('dd', null, rich(L.ietilpst))
+        el('dt', null, e.ietilpst), el('dd', null, rich(L.ietilpst)),
+        ...(L.cena ? [el('dt', null, e.cena), el('dd', null, el('strong', null, L.cena.diapazons), el('br'), L.cena.piemeri)] : [])
       ),
+      ...(L.cena ? [el('p', { class: 'note' }, s.cenu_piezime, ' ', e.cenu_avoti, ' ', sourceLinks(L.cena.avoti), '.')] : []),
       el('div', { class: 'grid-2' },
         el('div', { class: 'panel plus' }, el('h4', null, e.der), list(L.der)),
         el('div', { class: 'panel minus' }, el('h4', null, e.neder), list(L.neder))
