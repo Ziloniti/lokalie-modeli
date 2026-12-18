@@ -1,0 +1,725 @@
+{
+  "meta": {
+    "valoda": "lv",
+    "virsraksts": "Lokālie mākslīgā intelekta (MI) modeļi",
+    "apakvirsraksts": "Mācību materiāls RTU kursam „Mākslīgā intelekta pamati“",
+    "apraksts": "Mācību materiāls par lokālajiem MI modeļiem: atmiņa, ierīces, rīki un pirmais modelis ar Ollama.",
+    "stavoklis": "2026. gada decembrī"
+  },
+  "ui": {
+    "izlaist_uz_saturu": "Pāriet uz saturu",
+    "navigacija_nosaukums": "Lapas sadaļas",
+    "kopet": "Kopēt",
+    "kopet_aria": "Kopēt: {teksts}",
+    "nokopets": "Nokopēts!",
+    "kopesanas_kluda_isa": "Neizdevās",
+    "kopesanas_kluda": "Neizdevās nokopēt. Iezīmē tekstu un nokopē to pats.",
+    "piemers": "Piemērs:"
+  },
+  "navigacija": [
+    { "id": "ievads", "teksts": "Ievads" },
+    { "id": "plusi-minusi", "teksts": "Plusi un mīnusi" },
+    { "id": "limeni", "teksts": "Atmiņas līmeņi" },
+    { "id": "kalkulators", "teksts": "Kalkulators" },
+    { "id": "ekosistemas", "teksts": "Ekosistēmas" },
+    { "id": "riki", "teksts": "Rīki" },
+    { "id": "sakums", "teksts": "Kā sākt" },
+    { "id": "viktorina", "teksts": "Viktorīna" },
+    { "id": "avoti", "teksts": "Avoti" }
+  ],
+  "ievads": {
+    "virsraksts": "Kas ir lokāls modelis?",
+    "definicija": "Lokāls modelis ir atvērto parametru (open-weight) valodu modelis, kura parametrus lejupielādē un darbina uz savas ierīces vai servera bez mākoņa API.",
+    "merki_virsraksts": "Pēc šīs lapas (~15 minūtes) tu spēsi:",
+    "merki": [
+      "novērtēt, kāds modelis ietilpst tavas ierīces atmiņā;",
+      "izvēlēties piemērotu ierīci savam budžetam un uzdevumam;",
+      "nosaukt lokālo modeļu priekšrocības un trūkumus;",
+      "izvēlēties rīku (Ollama, llama.cpp, LM Studio, MLX, vLLM);",
+      "palaist pirmo modeli."
+    ],
+    "jedzieni_virsraksts": "Pamatjēdzieni",
+    "jedzieni": [
+      {
+        "termins": "Kvantizācija (Quantization)",
+        "bloki": [
+          { "p": "Kvantizācija ir modeļa parametru vērtību skaitliskās precizitātes samazināšana, lai samazinātu modeļa izmēru, atmiņas patēriņu un potenciāli palielinātu tā darbības ātrumu. Visbiežāk modeļa parametru vērtības pārveido no 16 bitu precizitātes uz 8 vai 4 bitiem." },
+          { "p": "Zemāka skaitliskā precizitāte var negatīvi ietekmēt modeļa atbilžu kvalitāti un spriešanas spējas. Praksē 4 bitu kvantizācija bieži nodrošina labu kompromisu starp modeļa kvalitāti un aparatūras prasībām." },
+          { "piemers": "8B parametru modelis 16 bitu precizitātē aizņem aptuveni 16 GB, bet 4 bitu precizitātē – tikai 4 GB, neskaitot papildu atmiņu modeļa darbināšanai." }
+        ]
+      },
+      {
+        "termins": "Atmiņas aprēķins (Memory Requirements)",
+        "bloki": [
+          { "p": "Modeļa darbināšanai nepieciešamais atmiņas apjoms galvenokārt ir atkarīgs no parametru skaita un to vērtību skaitliskās precizitātes. Aptuveno modeļa parametru glabāšanai nepieciešamo atmiņas apjomu var aprēķināt pēc formulas:" },
+          { "formula": { "kreisa": "Atmiņa (GB) ≈", "skaititajs": "Parametri (B) × Biti", "saucejs": "8", "teksts": "Atmiņa (GB) aptuveni vienāda ar parametru skaitu miljardos, reizinātu ar bitu skaitu un dalītu ar 8." } },
+          { "tabula": {
+            "nosaukums": "Atmiņas apjoms atkarībā no modeļa izmēra un precizitātes",
+            "galvene": ["Modeļa izmērs", "16 biti", "8 biti", "4 biti"],
+            "rindas": [
+              ["8B", "16 GB", "8 GB", "4 GB"],
+              ["32B", "64 GB", "32 GB", "16 GB"],
+              ["70B", "140 GB", "70 GB", "35 GB"],
+              ["120B", "240 GB", "120 GB", "60 GB"]
+            ]
+          } },
+          { "p": "Formula aprēķina tikai modeļa parametru vērtību glabāšanai nepieciešamo teorētisko atmiņas apjomu. Papildu atmiņa ir nepieciešama konteksta kešatmiņai, kvantizācijas metadatiem, starprezultātiem un modeļa darbināšanas programmatūrai." }
+        ]
+      },
+      {
+        "termins": "Konteksta kešatmiņa (KV Cache)",
+        "bloki": [
+          { "p": "KV Cache (Key-Value Cache) ir atmiņas optimizācijas mehānisms, kas saglabā modeļa iepriekš aprēķinātās uzmanības mehānisma (Attention Mechanism) vērtības, ļaujot izvairīties no atkārtotiem aprēķiniem katra nākamā tokena ģenerēšanas laikā." },
+          { "p": "Tas paātrina atbilžu ģenerēšanu, taču palielina atmiņas patēriņu. Jo garāks ir apstrādājamais konteksts, jo vairāk atmiņas parasti nepieciešams." },
+          { "piemers": "Modelis ar 32 000 tokenu kontekstu var izmantot aptuveni astoņas reizes vairāk KV Cache atmiņas nekā tas pats modelis ar 4000 tokenu kontekstu, ja pārējie iestatījumi nemainās." }
+        ]
+      },
+      {
+        "termins": "Ekspertu maisījums (Mixture of Experts jeb MoE)",
+        "bloki": [
+          { "p": "MoE ir neironu tīkla arhitektūra, kurā daļa modeļa ir sadalīta vairākos atsevišķos apakštīklos jeb ekspertos. Katra tokena apstrādes laikā maršrutēšanas mehānisms (Router) aktivizē tikai noteiktu ekspertu apakškopu." },
+          { "p": "Šāda arhitektūra ļauj veidot modeļus ar lielu kopējo parametru skaitu, vienlaikus samazinot katra tokena apstrādei nepieciešamo aprēķinu apjomu. Tomēr visu ekspertu parametru vērtības joprojām ir jāglabā atmiņā vai jāielādē pēc nepieciešamības." },
+          { "piemers": "GPT-OSS-20B modelim ir 20,9 miljardi parametru, no kuriem katra tokena apstrādes laikā aktīvi tiek izmantoti 3,6 miljardi. Atbilstošā kvantizācijas formātā modelis var darboties ierīcē ar 16 GB atmiņu." }
+        ]
+      },
+      {
+        "termins": "Atmiņas joslas platums (Memory Bandwidth)",
+        "bloki": [
+          { "p": "Atmiņas joslas platums raksturo datu apjomu, kuru iespējams pārsūtīt starp atmiņu un procesoru vienas sekundes laikā. To mēra gigabaitos sekundē (GB/s) vai terabaitos sekundē (TB/s)." },
+          { "p": "Valodu modeļu darbības laikā modeļa parametru vērtības tiek atkārtoti nolasītas no atmiņas, tāpēc atmiņas joslas platums ir viens no būtiskākajiem tokenu ģenerēšanas ātruma faktoriem." },
+          { "piemers": [
+            { "tabula": {
+              "nosaukums": "Ierīču atmiņas apjoms un joslas platums",
+              "galvene": ["Ierīce", "Atmiņas apjoms", "Atmiņas joslas platums"],
+              "rindas": [
+                ["NVIDIA RTX 3090", "24 GB", "936 GB/s"],
+                ["NVIDIA RTX 5090", "32 GB", "1792 GB/s"],
+                ["NVIDIA DGX Spark", "128 GB", "273 GB/s"]
+              ]
+            } },
+            { "p": "RTX 5090 daudzos gadījumos nodrošina ātrāku tokenu ģenerēšanu, ja modelis pilnībā ietilpst tās VRAM. Savukārt DGX Spark lielākais atmiņas apjoms ļauj darbināt ievērojami lielākus modeļus." }
+          ] }
+        ]
+      },
+      {
+        "termins": "Modeļa daļēja izvietošana sistēmas atmiņā (Offloading)",
+        "bloki": [
+          { "p": "Ja modeļa parametru vērtības pilnībā neietilpst grafiskā procesora (GPU) atmiņā jeb VRAM, daļu modeļa slāņu iespējams izvietot sistēmas operatīvajā atmiņā (RAM), sadalot aprēķinus starp CPU un GPU." },
+          { "p": "Šāda pieeja ļauj darbināt lielākus modeļus uz aparatūras ar ierobežotu VRAM apjomu. Tomēr tā parasti samazina tokenu ģenerēšanas ātrumu, jo sistēmas operatīvajai atmiņai ir mazāks joslas platums un datu pārsūtīšana rada papildu aizkavi." },
+          { "piemers": "Datorā ar 24 GB VRAM un 64 GB RAM iespējams darbināt 70B modeli ar 4 bitu kvantizāciju, sadalot modeļa slāņus starp GPU un sistēmas operatīvo atmiņu." }
+        ]
+      },
+      {
+        "termins": "Vienotā atmiņa (Unified Memory)",
+        "bloki": [
+          { "p": "Vienotā atmiņa ir aparatūras arhitektūra, kurā centrālais procesors (CPU) un grafiskais procesors (GPU) izmanto kopīgu fizisko atmiņu, nevis atsevišķus RAM un VRAM moduļus." },
+          { "p": "Šāda arhitektūra ļauj elastīgāk izmantot pieejamo atmiņas apjomu un samazina nepieciešamību kopēt datus starp procesoriem. To izmanto, piemēram, Apple Silicon, NVIDIA DGX Spark, NVIDIA Jetson un AMD Ryzen AI Max+ sistēmās." },
+          { "piemers": "NVIDIA DGX Spark ar 128 GB vienoto atmiņu iespējams darbināt 70B un 120B kvantizētus valodu modeļus bez atsevišķas videokartes. Tomēr daļa kopīgās atmiņas jāatvēl operētājsistēmai, konteksta kešatmiņai un citām lietojumprogrammām." }
+        ]
+      }
+    ]
+  },
+  "plusi_minusi": {
+    "virsraksts": "Priekšrocības un trūkumi",
+    "prieksrocibas": {
+      "virsraksts": "Priekšrocības",
+      "punkti": [
+        "Dati nepamet ierīci vai uzņēmumu.",
+        "Nav maksas par katru tokenu (token).",
+        "Darbojas bez interneta.",
+        "Modeļa versija nemainās bez tavas ziņas.",
+        "Modeli var pielāgot – papildapmācīt (fine-tuning)."
+      ]
+    },
+    "trukumi": {
+      "virsraksts": "Trūkumi",
+      "punkti": [
+        "Sarežģītos uzdevumos parasti vājāki par labākajiem mākoņa modeļiem.",
+        "Ļoti augstas aparatūras izmaksas, kā arī jāmaksā par elektrību un uzturēšanu.",
+        "Atmiņa ierobežo modeļa izmēru un konteksta garumu.",
+        "Atjauninājumi un drošība ir tava atbildība.",
+        "Kvantizācija samazina kvalitāti.",
+        "Mazāk izplatītās valodās, piemēram, latviešu, kvalitāte parasti krītas vairāk nekā angļu valodā."
+      ]
+    },
+    "specigi": {
+      "virsraksts": "Kur lokālie modeļi ir spēcīgi",
+      "punkti": [
+        "Privātu dokumentu kopsavilkumi, klasificēšana un datu izvilkšana.",
+        "Runas pārvēršana tekstā.",
+        "Koda palīdzība ar vidēja izmēra modeļiem.",
+        "Darbs bez interneta (ražotnes, iegultās ierīces).",
+        "Liels atkārtotu uzdevumu apjoms."
+      ]
+    },
+    "vaji": {
+      "virsraksts": "Kur lokālie modeļi ir vāji",
+      "punkti": [
+        "Gari daudzsoļu aģentu (agent) uzdevumi.",
+        "Ļoti garš konteksts mazā atmiņā.",
+        "Jaunākā informācija: modelim pašam nav piekļuves internetam, tāpēc papildus nepieciešama meklēšanas sistēma (piemēram, Brave Search API), lai modelis varētu ielasīt datus no tīkla.",
+        "Daudz vienlaicīgu lietotāju uz vienas mazas ierīces."
+      ]
+    }
+  },
+  "limeni_sadala": {
+    "virsraksts": "Atmiņas līmeņi",
+    "ievads": "Izvēlies atmiņas apjomu. Katram līmenim redzami modeļu piemēri, kam tas der un kuras ierīces tajā ietilpst. Vienotās atmiņas (unified memory) ierīcēs daļu atmiņas izmanto operētājsistēma.",
+    "cilnu_nosaukums": "Atmiņas līmenis",
+    "noklusejuma_limenis": "8",
+    "noklusejuma_razotajs": "NVIDIA",
+    "filtrs_nosaukums": "Filtrēt ierīces pēc ražotāja",
+    "filtri": [
+      { "id": "NVIDIA", "teksts": "NVIDIA" },
+      { "id": "AMD", "teksts": "AMD" },
+      { "id": "Intel", "teksts": "Intel" },
+      { "id": "Apple", "teksts": "Apple" }
+    ],
+    "etiketes": {
+      "diapazons": "Atmiņas diapazons",
+      "ietilpst": "Ietilpst",
+      "modeli": "Modeļu piemēri",
+      "modelis": "Modelis",
+      "izmers": "Izmērs",
+      "prieksrocibas": "Priekšrocības",
+      "trukumi": "Trūkumi",
+      "der": "Der",
+      "neder": "Neder",
+      "ierices": "Ierīces",
+      "atmina": "Atmiņa",
+      "joslas_platums": "Joslas platums",
+      "ekosistema": "Ekosistēma",
+      "avoti": "Avoti:",
+      "piezimes": "Piezīmes par ierīcēm"
+    },
+    "izmera_piezime": "Norādīts aptuvenais modeļa failu izmērs. Darbināšanai nepieciešama papildu brīvā atmiņa.",
+    "ierices_piezime": "Izvēlies ražotāju, lai redzētu tā ierīces, kuru atmiņas apjoms atbilst šim līmenim.",
+    "skaits": "Parādītas ierīces: {n}",
+    "tuksi": "Šim ražotājam šajā līmenī ierīču nav.",
+    "svarigi": {
+      "etikete": "Svarīgi:",
+      "teksts": "modeļi izvēlēti, galvenokārt pieņemot 4 bitu kvantizāciju. Ierīcēs ar vienoto atmiņu, īpaši 8 un 16 GB kategorijā, operētājsistēmas patērētā atmiņa var ierobežot lielāko norādīto modeļu darbināšanu. Modeļa ietilpšana atmiņā arī negarantē pietiekamu darbības ātrumu."
+    },
+    "modelu_avoti": {
+      "etikete": "Modeļu avoti:",
+      "saraksts": [
+        { "nosaukums": "Ollama modeļu katalogs", "url": "https://ollama.com/library" },
+        { "nosaukums": "Hugging Face", "url": "https://huggingface.co/models" }
+      ]
+    }
+  },
+  "limeni": [
+    {
+      "id": "8",
+      "nosaukums": "8 GB",
+      "apraksts": "nelieli modeļi",
+      "diapazons": "līdz 8 GB",
+      "ietilpst": "~3–8B modeļi 4 bitos",
+      "der": ["mācībām", "vienkāršam čatam", "klasificēšanai", "īsiem kopsavilkumiem"],
+      "neder": ["koda aģentiem", "garam kontekstam"],
+      "modeli": [
+        { "nosaukums": "Qwen 3.5 4B", "izmers": "3–4 GB", "prieksrocibas": "Teksta un attēlu analīze", "trukumi": "Ierobežotas spriešanas spējas" },
+        { "nosaukums": "Llama 3.2 3B", "izmers": "2 GB", "prieksrocibas": "Ātrs, piemērots vienkāršām sarunām", "trukumi": "Vājāks sarežģītos uzdevumos" },
+        { "nosaukums": "Gemma 3 4B", "izmers": "3–4 GB", "prieksrocibas": "Attēlu analīze un kopsavilkumi", "trukumi": "Ierobežotas programmēšanas spējas" },
+        { "nosaukums": "Qwen 3 8B", "izmers": "5 GB", "prieksrocibas": "Spriešana un daudzvalodu uzdevumi", "trukumi": "Maz atmiņas garam kontekstam" }
+      ]
+    },
+    {
+      "id": "16",
+      "nosaukums": "16 GB",
+      "apraksts": "vidēja izmēra modeļi",
+      "diapazons": "9–16 GB",
+      "ietilpst": "~7–14B modeļi 4 bitos; MoE modelis gpt-oss-20b",
+      "der": ["čatam", "kopsavilkumiem", "vienkāršiem koda jautājumiem"],
+      "neder": ["sarežģītai spriešanai", "garam kontekstam"],
+      "modeli": [
+        { "nosaukums": "Qwen 3.5 9B", "prieksrocibas": "Universāls multimodāls modelis", "trukumi": "Ierobežots sarežģītos uzdevumos" },
+        { "nosaukums": "Gemma 3 12B", "prieksrocibas": "Teksta un attēlu apstrāde", "trukumi": "Mazāk piemērots autonomiem aģentiem" },
+        { "nosaukums": "DeepSeek R1 Distill 14B", "prieksrocibas": "Matemātika un loģiskā spriešana", "trukumi": "Ilgāks atbildes laiks" },
+        { "nosaukums": "GPT-OSS 20B", "prieksrocibas": "Spriešana un rīku izmantošana", "trukumi": "Neliela atmiņas rezerve; tikai teksts" }
+      ]
+    },
+    {
+      "id": "32",
+      "nosaukums": "32 GB",
+      "apraksts": "jaudīgi vidēja izmēra modeļi",
+      "diapazons": "17–32 GB",
+      "ietilpst": "Līdz ~30B blīvi (dense) modeļi 4 bitos; MoE modeļi līdz ~35B",
+      "der": ["koda palīgam", "dokumentu analīzei"],
+      "neder": ["lielākajiem modeļiem", "daudziem lietotājiem"],
+      "modeli": [
+        { "nosaukums": "Qwen 3.5 27B", "prieksrocibas": "Universāls multimodāls modelis", "trukumi": "Lielāks skaitļošanas patēriņš" },
+        { "nosaukums": "Gemma 3 27B", "prieksrocibas": "Dokumentu un attēlu analīze", "trukumi": "Mazāk specializēts koda aģentiem" },
+        { "nosaukums": "Qwen 3 Coder 30B", "prieksrocibas": "Programmēšana un koda aģenti", "trukumi": "Specializēts programmēšanai" },
+        { "nosaukums": "Qwen 3.5 35B-A3B", "prieksrocibas": "Efektīva MoE arhitektūra, multimodalitāte", "trukumi": "Garam kontekstam nepieciešama papildu atmiņa" }
+      ]
+    },
+    {
+      "id": "64",
+      "nosaukums": "64 GB",
+      "apraksts": "lieli modeļi",
+      "diapazons": "33–64 GB",
+      "ietilpst": "~70B blīvi modeļi 4 bitos",
+      "der": ["kvalitatīvākām atbildēm", "runa → teksts → kopsavilkums vienā ierīcē"],
+      "neder": ["modeļiem virs ~100B"],
+      "modeli": [
+        { "nosaukums": "Llama 3.3 70B", "prieksrocibas": "Kvalitatīva teksta ģenerēšana", "trukumi": "Liels aprēķinu apjoms" },
+        { "nosaukums": "DeepSeek R1 Distill 70B", "prieksrocibas": "Sarežģīta loģiskā spriešana", "trukumi": "Ilgāks ģenerēšanas laiks" },
+        { "nosaukums": "Qwen 3 Next 80B-A3B", "prieksrocibas": "Efektīva MoE arhitektūra", "trukumi": "Ierobežota atmiņas rezerve" },
+        { "nosaukums": "Qwen 3 Coder Next 80B", "prieksrocibas": "Programmēšana un aģentu sistēmas", "trukumi": "Specializēts koda uzdevumiem" }
+      ]
+    },
+    {
+      "id": "128",
+      "nosaukums": "128 GB",
+      "apraksts": "profesionāla līmeņa modeļi",
+      "diapazons": "65–128 GB",
+      "ietilpst": "gpt-oss-120b; ~100–200B MoE modeļi 4 bitos",
+      "der": ["lieliem spriešanas modeļiem", "papildapmācībai (fine-tuning)"],
+      "neder": ["ātrai ģenerēšanai daudziem lietotājiem uz vienotās atmiņas ierīcēm"],
+      "modeli": [
+        { "nosaukums": "GPT-OSS 120B", "prieksrocibas": "Spriešana un AI aģentu izstrāde", "trukumi": "Neatbalsta attēlu ievadi" },
+        { "nosaukums": "Qwen 3.5 122B-A10B", "prieksrocibas": "Multimodalitāte un sarežģīti uzdevumi", "trukumi": "Augstas aparatūras prasības" },
+        { "nosaukums": "Mistral Large 123B", "prieksrocibas": "Daudzvalodu teksts un programmēšana", "trukumi": "Liels aprēķinu apjoms" }
+      ]
+    },
+    {
+      "id": "256",
+      "nosaukums": "256 GB",
+      "apraksts": "pētniecība un augstas veiktspējas sistēmas",
+      "diapazons": "virs 128 GB",
+      "ietilpst": "~200–400B MoE modeļi 4 bitos",
+      "der": ["lielākajiem atvērtajiem modeļiem", "komandas iekšējam servisam"],
+      "neder": ["mazam budžetam"],
+      "modeli": [
+        { "nosaukums": "Qwen 3 235B-A22B", "prieksrocibas": "Sarežģīta spriešana un programmēšana", "trukumi": "Augstas aparatūras prasības" },
+        { "nosaukums": "Qwen 3.5 122B-A10B", "prieksrocibas": "Multimodalitāte ar lielāku konteksta rezervi", "trukumi": "Nepieciešama piemērota aparatūra" },
+        { "nosaukums": "GPT-OSS 120B", "prieksrocibas": "Iespēja izmantot garāku kontekstu un apkalpot vairākus pieprasījumus", "trukumi": "Liels skaitļošanas patēriņš" }
+      ]
+    }
+  ],
+  "kalkulators": {
+    "virsraksts": "Atmiņas kalkulators",
+    "ievads": "Aprēķini, cik atmiņas aizņem modeļa parametru vērtības: parametri miljardos × biti / 8.",
+    "lauks_parametri": "Parametru skaits miljardos (B)",
+    "lauks_piemers": "piem., 8 vai 70",
+    "precizitate": "Precizitāte",
+    "precizitates": [
+      { "biti": 16, "teksts": "16 biti" },
+      { "biti": 8, "teksts": "8 biti" },
+      { "biti": 4, "teksts": "4 biti" }
+    ],
+    "noklusejuma_biti": 4,
+    "poga": "Aprēķināt",
+    "kluda": "Ievadi parametru skaitu – skaitli, kas lielāks par 0.",
+    "rezerve_procenti": 20,
+    "rezultats_parametri": "Modeļa parametru vērtības: ≈ {gb} GB ({param} × {biti} / 8)",
+    "rezultats_rezerve": "Ar ~20 % rezervi: ≈ {gb_rez} GB.",
+    "rezultats_limenis": "Atbilstošais atmiņas līmenis (pēc vērtības ar rezervi): {limenis}.",
+    "atgadinajums": "Papildus vajag atmiņu konteksta kešatmiņai (KV cache), kas aug līdz ar konteksta garumu. Vienotās atmiņas ierīcēs visu atmiņu modelim atvēlēt nevar – daļu izmanto operētājsistēma.",
+    "poga_limenis": "Skatīt līmeni {limenis}",
+    "robezas": [
+      { "limenis": "8", "lidz_gb": 8 },
+      { "limenis": "16", "lidz_gb": 16 },
+      { "limenis": "32", "lidz_gb": 32 },
+      { "limenis": "64", "lidz_gb": 64 },
+      { "limenis": "128", "lidz_gb": 128 },
+      { "limenis": "256", "lidz_gb": null }
+    ]
+  },
+  "ierices": {
+    "razotaji": [
+      {
+        "id": "NVIDIA",
+        "ievads": "NVIDIA galvenā priekšrocība ir plašā CUDA ekosistēma un AI programmatūras savietojamība. Papildus videokartēm NVIDIA piedāvā arī specializētas ierīces (Jetson, DGX Spark, RTX PRO), kas parāda AI aparatūras pielietojumu robotikā, industriālajā vidē un pētniecībā.",
+        "ekosistema_isi": "CUDA",
+        "ekosistema": "CUDA, TensorRT, PyTorch, Ollama, llama.cpp, vLLM.",
+        "avoti": [
+          { "nosaukums": "NVIDIA GeForce specifikācijas", "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/" },
+          { "nosaukums": "DGX Spark specifikācija", "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/" },
+          { "nosaukums": "NVIDIA RTX PRO 6000", "url": "https://nvidia.com/rtx-pro-6000" }
+        ]
+      },
+      {
+        "id": "AMD",
+        "ievads": "AMD piedāvā videokartes ar lielu VRAM apjomu un datorus ar vienoto atmiņu. Galvenais ierobežojums ir mazāk universāls AI programmatūras atbalsts salīdzinājumā ar NVIDIA.",
+        "ekosistema_isi": "ROCm / Vulkan",
+        "ekosistema": "ROCm, HIP, Vulkan, PyTorch, llama.cpp.",
+        "avoti": [
+          { "nosaukums": "AMD Radeon AI PRO", "url": "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro.html" },
+          { "nosaukums": "AMD Ryzen AI Max+ 395", "url": "https://www.amd.com/en/blogs/2025/amd-ryzen-ai-max-395-processor-breakthrough-ai-.html" }
+        ]
+      },
+      {
+        "id": "Intel",
+        "ievads": "Intel Arc videokartes piedāvā konkurētspējīgu atmiņas apjomu. Tomēr AI programmatūras savietojamība vēl nav tik plaša kā NVIDIA ekosistēmā.",
+        "ekosistema_isi": "SYCL / Vulkan",
+        "ekosistema": "oneAPI, SYCL, OpenVINO, Vulkan, llama.cpp.",
+        "avoti": [
+          { "nosaukums": "Intel Arc" },
+          { "nosaukums": "Intel GPU arhitektūra", "url": "https://dgpu-docs.intel.com/overview/architecture/gpu-architecture.html" }
+        ]
+      },
+      {
+        "id": "Apple",
+        "ievads": "Apple Silicon galvenās priekšrocības ir vienotās atmiņas arhitektūra, energoefektivitāte un iespēja darbināt lielus AI modeļus bez atsevišķas videokartes.",
+        "ekosistema_isi": "Metal / MLX",
+        "ekosistema": "Metal, MLX, Ollama, LM Studio, llama.cpp.",
+        "avoti": [
+          { "nosaukums": "Mac mini tehniskā specifikācija", "url": "https://www.apple.com/mac-mini/specs/" },
+          { "nosaukums": "Mac Studio tehniskā specifikācija", "url": "https://www.apple.com/mac-studio/specs/" }
+        ]
+      }
+    ],
+    "saraksts": [
+      { "nosaukums": "RTX 4060", "razotajs": "NVIDIA", "atmina": "8 GB", "atmina_gb": [8, 8], "joslas_platums": "272 GB/s", "raksturojums": "Pirmajiem eksperimentiem ar AI." },
+      { "nosaukums": "RTX 5060", "razotajs": "NVIDIA", "atmina": "8 GB", "atmina_gb": [8, 8], "joslas_platums": "448 GB/s", "raksturojums": "Ātrāka atmiņa, bet ierobežots tās apjoms." },
+      { "nosaukums": "RTX 3060", "razotajs": "NVIDIA", "atmina": "12 GB", "atmina_gb": [12, 12], "joslas_platums": "360 GB/s", "raksturojums": "Populāra un salīdzinoši pieejama videokarte lokālo AI modeļu darbināšanai. Lielāks VRAM apjoms nekā RTX 4060 un RTX 5060, bet zemāka skaitļošanas veiktspēja.", "piezime": "Piemērotība: 3–14B kvantizēti valodu modeļi, vienkārši AI aģenti, programmēšana un dokumentu analīze. Labi ilustrē, ka jaunāka videokarte ne vienmēr ir piemērotāka – pieejamais VRAM apjoms var būt svarīgāks par skaitļošanas jaudu." },
+      { "nosaukums": "RTX 5060 Ti", "razotajs": "NVIDIA", "atmina": "16 GB", "atmina_gb": [16, 16], "joslas_platums": "448 GB/s", "raksturojums": "Piemērota iesācējiem un vidēja izmēra modeļiem." },
+      { "nosaukums": "RTX 5070 Ti", "razotajs": "NVIDIA", "atmina": "16 GB", "atmina_gb": [16, 16], "joslas_platums": "896 GB/s", "raksturojums": "Ātra modeļu ģenerēšana un AI aģentu izstrāde." },
+      { "nosaukums": "RTX 3090", "razotajs": "NVIDIA", "atmina": "24 GB", "atmina_gb": [24, 24], "joslas_platums": "936 GB/s", "raksturojums": "Laba izvēle lokālajiem AI modeļiem lietotas aparatūras tirgū." },
+      { "nosaukums": "RTX 4090", "razotajs": "NVIDIA", "atmina": "24 GB", "atmina_gb": [24, 24], "joslas_platums": "1008 GB/s", "raksturojums": "Augsta skaitļošanas veiktspēja." },
+      { "nosaukums": "RTX 5090", "razotajs": "NVIDIA", "atmina": "32 GB", "atmina_gb": [32, 32], "joslas_platums": "1792 GB/s", "raksturojums": "Ļoti ātra modeļu darbināšana, bet augstas izmaksas." },
+      { "nosaukums": "NVIDIA Jetson AGX Orin", "razotajs": "NVIDIA", "atmina": "32 / 64 GB*", "atmina_gb": [32, 64], "joslas_platums": "204,8 GB/s", "ekosistema_isi": "CUDA, JetPack, TensorRT", "raksturojums": "Robotika, datorredze un industriālais Edge AI." },
+      { "nosaukums": "2× NVIDIA RTX 5090", "razotajs": "NVIDIA", "atmina": "kopā 64 GB", "atmina_gb": [64, 64], "joslas_platums": "1792 GB/s katrai kartei", "raksturojums": "Modelis tiek sadalīts starp abām kartēm." },
+      { "nosaukums": "NVIDIA RTX PRO 6000 Blackwell", "razotajs": "NVIDIA", "atmina": "96 GB", "atmina_gb": [96, 96], "joslas_platums": "1792 GB/s", "ekosistema_isi": "CUDA, TensorRT, PyTorch", "raksturojums": "Profesionālas AI darbstacijas un lielu modeļu darbināšana." },
+      { "nosaukums": "NVIDIA DGX Spark", "razotajs": "NVIDIA", "atmina": "128 GB*", "atmina_gb": [128, 128], "joslas_platums": "273 GB/s", "ekosistema_isi": "CUDA, DGX OS, PyTorch", "raksturojums": "Lieli valodu modeļi, AI aģenti, pētniecība un modeļu pielāgošana." },
+      { "nosaukums": "NVIDIA Jetson AGX Thor", "razotajs": "NVIDIA", "atmina": "128 GB*", "atmina_gb": [128, 128], "joslas_platums": "273 GB/s", "ekosistema_isi": "CUDA, JetPack, TensorRT", "raksturojums": "Fiziskais AI, autonomās sistēmas un multimodālie modeļi." },
+      { "nosaukums": "2× savienoti NVIDIA DGX Spark", "razotajs": "NVIDIA", "atmina": "kopā 256 GB*", "atmina_gb": [256, 256], "joslas_platums": "273 GB/s katram", "raksturojums": "Modeļi līdz 405B parametriem." },
+      { "nosaukums": "Serveris ar 2–4 NVIDIA RTX PRO 6000", "razotajs": "NVIDIA", "atmina": "192–384 GB", "atmina_gb": [192, 384], "joslas_platums": "1792 GB/s katrai kartei", "raksturojums": "Ātrākais variants daudziem lietotājiem; vajag vLLM, Linux un jaudīgu barošanu." },
+
+      { "nosaukums": "Radeon RX 9060 XT", "razotajs": "AMD", "atmina": "8 / 16 GB", "atmina_gb": [8, 16], "joslas_platums": "320 GB/s", "raksturojums": "Piemērota iesācējiem un nelieliem modeļiem." },
+      { "nosaukums": "Radeon RX 9070 XT", "razotajs": "AMD", "atmina": "16 GB", "atmina_gb": [16, 16], "joslas_platums": "640 GB/s", "raksturojums": "Laba veiktspēja vidēja izmēra modeļiem." },
+      { "nosaukums": "Radeon RX 7900 XTX", "razotajs": "AMD", "atmina": "24 GB", "atmina_gb": [24, 24], "joslas_platums": "960 GB/s", "raksturojums": "Liels VRAM apjoms un augsts joslas platums." },
+      { "nosaukums": "Radeon AI PRO R9700", "razotajs": "AMD", "atmina": "32 GB", "atmina_gb": [32, 32], "joslas_platums": "640 GB/s", "raksturojums": "Profesionāla videokarte AI uzdevumiem." },
+      { "nosaukums": "2× Radeon AI PRO R9700", "razotajs": "AMD", "atmina": "kopā 64 GB", "atmina_gb": [64, 64], "joslas_platums": "640 GB/s katrai kartei", "ekosistema_isi": "ROCm", "raksturojums": "Modelis tiek sadalīts starp abām kartēm." },
+      { "nosaukums": "Ryzen AI Max+ 395", "razotajs": "AMD", "atmina": "līdz 128 GB*", "atmina_gb": [64, 128], "joslas_platums": "256 GB/s", "raksturojums": "Kompakti datori lielu modeļu darbināšanai." },
+
+      { "nosaukums": "Intel Arc B570", "razotajs": "Intel", "atmina": "10 GB", "atmina_gb": [10, 10], "joslas_platums": "380 GB/s", "raksturojums": "Budžeta risinājums nelieliem modeļiem." },
+      { "nosaukums": "Intel Arc B580", "razotajs": "Intel", "atmina": "12 GB", "atmina_gb": [12, 12], "joslas_platums": "456 GB/s", "raksturojums": "Piemērota pirmajiem AI eksperimentiem." },
+      { "nosaukums": "Intel Arc A770", "razotajs": "Intel", "atmina": "16 GB", "atmina_gb": [16, 16], "joslas_platums": "560 GB/s", "raksturojums": "Salīdzinoši liels VRAM apjoms." },
+      { "nosaukums": "Intel Arc Pro B50", "razotajs": "Intel", "atmina": "16 GB", "atmina_gb": [16, 16], "joslas_platums": "224 GB/s", "raksturojums": "Kompakta profesionālā videokarte." },
+      { "nosaukums": "Intel Arc Pro B60", "razotajs": "Intel", "atmina": "24 GB", "atmina_gb": [24, 24], "joslas_platums": "456 GB/s", "raksturojums": "Piemērota lielākiem modeļiem un AI darbstacijām." },
+      { "nosaukums": "Intel Arc Pro B70", "razotajs": "Intel", "atmina": "32 GB", "atmina_gb": [32, 32], "joslas_platums": "608 GB/s", "raksturojums": "Profesionāliem AI risinājumiem." },
+      { "nosaukums": "4× Intel Arc Pro B70", "razotajs": "Intel", "atmina": "kopā 128 GB", "atmina_gb": [128, 128], "joslas_platums": "608 GB/s katrai kartei", "raksturojums": "Daudz atmiņas, bet katra karte ir lēnāka un programmatūra mazāk nobriedusi." },
+
+      { "nosaukums": "Mac mini M4", "razotajs": "Apple", "atmina": "16–32 GB*", "atmina_gb": [16, 32], "joslas_platums": "120 GB/s", "raksturojums": "Kompakts dators mācībām un AI eksperimentiem." },
+      { "nosaukums": "Mac mini M4 Pro", "razotajs": "Apple", "atmina": "24–64 GB*", "atmina_gb": [24, 64], "joslas_platums": "273 GB/s", "raksturojums": "Piemērots AI aģentu izstrādei." },
+      { "nosaukums": "MacBook Pro M4 Max", "razotajs": "Apple", "atmina": "36–128 GB*", "atmina_gb": [36, 128], "joslas_platums": "410–546 GB/s", "raksturojums": "Mobila AI darbstacija lielākiem modeļiem." },
+      { "nosaukums": "Mac Studio M4 Max", "razotajs": "Apple", "atmina": "36–128 GB*", "atmina_gb": [36, 128], "joslas_platums": "410–546 GB/s", "raksturojums": "Jaudīgs un energoefektīvs AI dators." },
+      { "nosaukums": "Mac Studio M3 Ultra", "razotajs": "Apple", "atmina": "96–256 GB*", "atmina_gb": [96, 256], "joslas_platums": "819 GB/s", "raksturojums": "Ļoti lielu modeļu darbināšanai un pētniecībai." }
+    ],
+    "piezimes": [
+      "Ar * atzīmēta vienotā atmiņa (Unified Memory), kuru kopīgi izmanto CPU, GPU un operētājsistēma.",
+      "Portatīvo datoru mobilajām videokartēm atmiņas joslas platums un enerģijas patēriņš var atšķirties no galddatoru versijām, tāpēc svarīgs ir konkrētais GPU modelis.",
+      "Ierīču piemēri atlasīti pēc to piemērotības lokālajam AI, nevis pēc pārdošanas popularitātes statistikas. Cenas nav norādītas."
+    ]
+  },
+  "ekosistemas": {
+    "virsraksts": "Programmatūras ekosistēmas",
+    "ievads": "Ne visa programmatūra vienādi darbojas uz visu ražotāju ierīcēm.",
+    "saraksts": [
+      {
+        "razotajs": "NVIDIA",
+        "tehnologijas": "CUDA",
+        "apraksts": "Plašākais atbalsts: gandrīz visi rīki un kvantizācijas formāti darbojas uzreiz."
+      },
+      {
+        "razotajs": "AMD",
+        "tehnologijas": "ROCm (galvenokārt Linux), Vulkan (arī Windows)",
+        "apraksts": "Darbojas ar llama.cpp, Ollama un vLLM, bet atbalsts ir mazāk nobriedis nekā CUDA."
+      },
+      {
+        "razotajs": "Intel",
+        "tehnologijas": "SYCL un Vulkan caur llama.cpp; vairāku GPU atbalsts Linux",
+        "apraksts": "Lēta atmiņa, bet daļa kvantizācijas formātu, kas pieejami CUDA, nav atbalstīti."
+      },
+      {
+        "razotajs": "Apple",
+        "tehnologijas": "Metal, MLX",
+        "apraksts": "Darbojas llama.cpp, Ollama, LM Studio un MLX; vLLM paredzēts galvenokārt Linux serveriem."
+      }
+    ],
+    "salidzinajums": {
+      "virsraksts": "Ražotāju ekosistēmu salīdzinājums",
+      "galvene": ["Ražotājs", "Galvenā priekšrocība", "Galvenais trūkums"],
+      "rindas": [
+        ["NVIDIA", "Plašākais AI programmatūras atbalsts", "Augstas izmaksas lielam VRAM apjomam"],
+        ["AMD", "Atmiņas apjoma un cenas attiecība", "Ierobežotāka programmatūras savietojamība"],
+        ["Intel", "Budžeta un profesionālās videokartes", "Mazāk attīstīta AI programmatūras ekosistēma"],
+        ["Apple", "Energoefektivitāte un liels vienotās atmiņas apjoms", "Nav CUDA atbalsta; ierobežotas aparatūras uzlabošanas iespējas"]
+      ]
+    }
+  },
+  "riki": {
+    "virsraksts": "Rīki",
+    "ievads": "Rīka izvēle ir atkarīga no lietotāja tehniskajām zināšanām, pieejamās aparatūras, nepieciešamās veiktspējas un modeļa pielietojuma.",
+    "etiketes": {
+      "kam_der": "Kam der",
+      "prieksrocibas": "Priekšrocības",
+      "ierobezojumi": "Ierobežojumi",
+      "vairak": "Vairāk informācijas –"
+    },
+    "saraksts": [
+      {
+        "nosaukums": "Ollama",
+        "kam_der": [
+          "Iesācējiem un izstrādātājiem, kas vēlas ātri palaist lokālos AI modeļus.",
+          "AI aģentu izstrādei un integrācijai ar n8n vai Python."
+        ],
+        "prieksrocibas": [
+          "Vienkārša modeļu lejupielāde un darbināšana.",
+          "Komandrinda, grafiskā lietotne un lokāls REST API.",
+          "Automātiska pieejamo aparatūras resursu izmantošana.",
+          "Plašs pieejamo modeļu klāsts."
+        ],
+        "ierobezojumi": [
+          "Mazāk padziļinātu optimizācijas un konfigurēšanas iespēju nekā llama.cpp.",
+          "Mazāk piemērots serveriem ar lielu vienlaicīgu pieprasījumu skaitu nekā vLLM.",
+          "Lokālo API nedrīkst publiski eksponēt internetā bez atbilstošas autentifikācijas un piekļuves kontroles."
+        ],
+        "saite": { "teksts": "ollama.com", "url": "https://ollama.com" }
+      },
+      {
+        "nosaukums": "llama.cpp",
+        "kam_der": ["Pieredzējušiem lietotājiem darbam ar GGUF formāta modeļiem uz dažādas aparatūras."],
+        "prieksrocibas": [
+          "Atvērtā koda dzinējs C/C++ programmēšanas valodā.",
+          "Atbalsta CUDA, ROCm, SYCL, Vulkan un Metal.",
+          "Darbojas gan uz CPU, gan GPU.",
+          "Plašas kvantizācijas un veiktspējas optimizācijas iespējas.",
+          "Pamats daudziem citiem lokālo modeļu darbināšanas rīkiem."
+        ],
+        "ierobezojumi": [
+          "Sarežģītāka konfigurēšana nekā Ollama un LM Studio.",
+          "Nepieciešamas pamatzināšanas darbam ar komandrindu.",
+          "Modeļiem nepieciešams saderīgs GGUF formāts.",
+          "Jaunu modeļu arhitektūru atbalstam var būt nepieciešams programmatūras atjauninājums."
+        ],
+        "saite": { "teksts": "llama.cpp GitHub", "url": "https://github.com/ggml-org/llama.cpp" }
+      },
+      {
+        "nosaukums": "LM Studio",
+        "kam_der": ["Iesācējiem un lietotājiem, kuri dod priekšroku grafiskajai lietotāja saskarnei (GUI)."],
+        "prieksrocibas": [
+          "Ērta modeļu meklēšana un lejupielāde.",
+          "Iebūvēta sarunu un dokumentu analīzes saskarne.",
+          "Iespēja konfigurēt modeļa parametrus bez programmēšanas.",
+          "Lokāls serveris ar OpenAI saderīgu API."
+        ],
+        "ierobezojumi": [
+          "Nav pilnībā atvērtā koda risinājums.",
+          "Mazāk piemērots augstas noslodzes serveriem nekā vLLM.",
+          "Neatbalsta Intel procesoru Mac datorus.",
+          "Datora lietotnes grafiskā saskarne patērē papildu sistēmas resursus."
+        ],
+        "saite": { "teksts": "lmstudio.ai", "url": "https://lmstudio.ai" }
+      },
+      {
+        "nosaukums": "MLX / MLX-LM",
+        "kam_der": ["Apple Silicon datoru lietotājiem un AI izstrādātājiem."],
+        "prieksrocibas": [
+          "Optimizēts Apple Silicon procesoriem un vienotās atmiņas arhitektūrai.",
+          "Efektīva modeļu darbināšana un kvantizācija.",
+          "Atbalsta modeļu papildu apmācību (Fine-tuning).",
+          "Integrācija ar Python un Hugging Face modeļu katalogu."
+        ],
+        "ierobezojumi": [
+          "MLX-LM galvenokārt paredzēts Apple Silicon datoriem.",
+          "Nepieciešamas Python un komandrindas pamatzināšanas.",
+          "Ne visi modeļi un to arhitektūras ir pieejami MLX saderīgā formātā."
+        ],
+        "saite": { "teksts": "MLX-LM GitHub", "url": "https://github.com/ml-explore/mlx-lm" }
+      },
+      {
+        "nosaukums": "vLLM",
+        "kam_der": ["AI serveriem, uzņēmumu risinājumiem un sistēmām ar daudziem vienlaicīgiem lietotājiem vai AI aģentiem."],
+        "prieksrocibas": [
+          "Efektīva konteksta kešatmiņas pārvaldība ar PagedAttention.",
+          "Nepārtraukta pieprasījumu grupēšana (Continuous Batching).",
+          "Augsta kopējā tokenu ģenerēšanas caurlaidspēja.",
+          "OpenAI saderīgs API.",
+          "Vairāku GPU un sadalītās skaitļošanas atbalsts."
+        ],
+        "ierobezojumi": [
+          "Galvenokārt paredzēts Linux videi; Windows vidē parasti nepieciešams WSL2.",
+          "Sarežģītāka uzstādīšana un konfigurēšana.",
+          "Nepieciešams lielāks VRAM apjoms optimālai darbībai ar vairākiem pieprasījumiem.",
+          "Mazāk piemērots vienkāršiem eksperimentiem uz mazjaudīgas aparatūras."
+        ],
+        "saite": { "teksts": "vLLM dokumentācija", "url": "https://docs.vllm.ai" }
+      }
+    ],
+    "salidzinajums": {
+      "virsraksts": "Rīku salīdzinājums",
+      "galvene": ["Rīks", "Sarežģītība", "Grafiskā saskarne", "Lokāls API", "Galvenais pielietojums"],
+      "rindas": [
+        ["Ollama", "Zema", "Jā", "Jā", "Mācības un AI aģenti"],
+        ["llama.cpp", "Vidēja", "Vienkārša tīmekļa saskarne", "Jā", "Optimizācija un eksperimenti"],
+        ["LM Studio", "Zema", "Jā", "Jā", "Ērta modeļu izmēģināšana"],
+        ["MLX-LM", "Vidēja", "Nav iebūvētas GUI", "Jā", "AI izstrāde uz Apple Silicon"],
+        ["vLLM", "Augsta", "Nav iebūvētas GUI", "Jā", "AI serveri un vairāku lietotāju sistēmas"]
+      ]
+    }
+  },
+  "sakums": {
+    "virsraksts": "Kā sākt ar Ollama",
+    "ievads": "Trīs soļi līdz pirmajam lokālajam modelim.",
+    "soli": [
+      {
+        "virsraksts": "Lejupielādē un instalē",
+        "teksts": "Lejupielādē Ollama no oficiālās vietnes un instalē to.",
+        "saite": { "teksts": "ollama.com", "url": "https://ollama.com" }
+      },
+      {
+        "virsraksts": "Palaid modeli",
+        "teksts": "Terminālī (terminal) izpildi komandu. gpt-oss-20b darbojas 16 GB atmiņā.",
+        "komandas": ["ollama run gpt-oss:20b"],
+        "piezime": "[pārbaudīt nosaukumu ollama.com/library]"
+      },
+      {
+        "virsraksts": "Izmanto API no savas programmas",
+        "teksts": "Lokālā API adrese ir zemāk. Ir arī OpenAI saderīgs galapunkts (endpoint) /v1.",
+        "komandas": ["http://localhost:11434", "http://localhost:11434/v1"],
+        "piezime": "Drošība: neatver Ollama portu publiskam internetam."
+      }
+    ]
+  },
+  "viktorina": {
+    "virsraksts": "Viktorīna",
+    "ievads": "10 jautājumi. Pēc katras atbildes uzreiz redzēsi skaidrojumu.",
+    "ui": {
+      "jautajums_nr": "{n}. jautājums no {kopa}",
+      "progress": "Atbildēti {n} no {kopa} jautājumiem",
+      "pareizi": "Pareizi!",
+      "nepareizi": "Nepareizi.",
+      "pareiza_atbilde": "Pareizā atbilde: {atbilde}.",
+      "rezultats": "Tavs rezultāts: {x}/{kopa}",
+      "sakt_no_jauna": "Sākt no jauna",
+      "ikona_pareizi": "✓",
+      "ikona_nepareizi": "✗"
+    },
+    "jautajumi": [
+      {
+        "jautajums": "Cik aptuveni atmiņas aizņem 70B modeļa parametru vērtības 4 bitu precizitātē?",
+        "varianti": ["≈ 17,5 GB", "≈ 35 GB", "≈ 70 GB", "≈ 280 GB"],
+        "pareizais": 1,
+        "skaidrojums": "Pēc formulas parametri × biti / 8: 70 × 4 / 8 ≈ 35 GB. Papildus vajag atmiņu kontekstam un rezervi."
+      },
+      {
+        "jautajums": "Ko nozīmē modeļa kvantizācija?",
+        "varianti": [
+          "Modeļa papildapmācība ar saviem datiem",
+          "Modeļa sadalīšana starp vairākām videokartēm",
+          "Parametru vērtību glabāšana ar mazāk bitiem (piem., 16 → 4), lai ietaupītu atmiņu, zaudējot daļu kvalitātes",
+          "Modeļa pieslēgšana internetam, lai tas zinātu jaunāko informāciju"
+        ],
+        "pareizais": 2,
+        "skaidrojums": "Kvantizācija samazina bitu skaitu katrai parametra vērtībai, tāpēc modelis aizņem mazāk atmiņas, bet daļa kvalitātes tiek zaudēta."
+      },
+      {
+        "jautajums": "gpt-oss-20b ir MoE modelis: 20,9B parametri kopā, no tiem 3,6B aktīvi. Kam jāietilpst atmiņā?",
+        "varianti": [
+          "Visiem 20,9B parametriem",
+          "Tikai 3,6B aktīvajiem parametriem",
+          "Tikai konteksta kešatmiņai – parametri paliek diskā",
+          "Pusei parametru, jo otru pusi modelis neizmanto"
+        ],
+        "pareizais": 0,
+        "skaidrojums": "MoE modelim atmiņā jāietilpst visiem parametriem, bet ātrumu nosaka aktīvie parametri. Tāpēc gpt-oss-20b vajag 16 GB atmiņas."
+      },
+      {
+        "jautajums": "Modelis ietilpst 32 GB. Kāpēc RTX 5090 to ģenerē ātrāk nekā DGX Spark?",
+        "varianti": [
+          "DGX Spark ir mazāk atmiņas nekā RTX 5090",
+          "RTX 5090 ir lielāks atmiņas joslas platums: ap 1,8 TB/s pret 273 GB/s",
+          "RTX 5090 izmanto vienoto atmiņu",
+          "DGX Spark neatbalsta CUDA"
+        ],
+        "pareizais": 1,
+        "skaidrojums": "Ģenerēšanas ātrumu nosaka atmiņas joslas platums. DGX Spark ir vairāk atmiņas (128 GB), bet tā ir lēnāka nekā RTX 5090 atmiņa."
+      },
+      {
+        "jautajums": "Kas notiek ar atmiņu, kas vajadzīga konteksta kešatmiņai (KV cache), kad konteksts kļūst garāks?",
+        "varianti": ["Tā samazinās", "Tā paliek nemainīga", "Tā aug", "Tā pārvietojas uz mākoni"],
+        "pareizais": 2,
+        "skaidrojums": "KV kešatmiņa aug līdz ar konteksta garumu, tāpēc ļoti garš konteksts mazā atmiņā ir lokālo modeļu vājā vieta."
+      },
+      {
+        "jautajums": "Kas raksturo vienoto atmiņu (unified memory), piemēram, Apple Mac vai DGX Spark?",
+        "varianti": [
+          "Videokartei ir sava atsevišķa atmiņa, ko CPU neizmanto",
+          "Visu atmiņu var atvēlēt modelim, operētājsistēmai tā nav vajadzīga",
+          "Atmiņa tiek nomāta no mākoņa pakalpojuma",
+          "CPU un GPU izmanto vienu atmiņu, bet daļu no tās izmanto operētājsistēma"
+        ],
+        "pareizais": 3,
+        "skaidrojums": "Vienotajā atmiņā CPU un GPU dala vienu atmiņu. Visu to modelim atvēlēt nevar, jo daļu izmanto operētājsistēma."
+      },
+      {
+        "jautajums": "Kas notiek, ja modelis neietilpst videokartes atmiņā (VRAM)?",
+        "varianti": [
+          "Daļa modeļa paliek sistēmas RAM, un ģenerēšana kļūst daudzkārt lēnāka",
+          "Ģenerēšana kļūst ātrāka, jo palīdz arī CPU",
+          "Modelis automātiski samazinās bez kvalitātes zuduma",
+          "Modelis pārslēdzas uz mākoņa API"
+        ],
+        "pareizais": 0,
+        "skaidrojums": "Ja modelis neietilpst VRAM, daļa paliek sistēmas RAM un ģenerēšana kļūst daudzkārt lēnāka."
+      },
+      {
+        "jautajums": "Kurš ietvars ir paredzēts Apple Silicon (M sērijas) datoriem?",
+        "varianti": ["CUDA", "ROCm", "MLX", "SYCL"],
+        "pareizais": 2,
+        "skaidrojums": "MLX ir Apple ietvars Apple Silicon datoriem. CUDA ir NVIDIA, ROCm – AMD, bet SYCL – Intel (caur llama.cpp) ekosistēmā."
+      },
+      {
+        "jautajums": "Students vēlas pirmo modeli izmēģināt savā datorā, bet komanda vēlāk grib servisu daudziem vienlaicīgiem lietotājiem uz Linux servera. Kura izvēle ir piemērota?",
+        "varianti": [
+          "vLLM studentam, Ollama komandas serverim",
+          "Ollama studentam, vLLM komandas serverim",
+          "MLX abos gadījumos, arī uz Linux servera",
+          "Lokāli to nevar izdarīt – vajag mākoņa API"
+        ],
+        "pareizais": 1,
+        "skaidrojums": "Ollama ir vieglākais sākums. vLLM ir serveru dzinējs daudziem vienlaicīgiem lietotājiem (continuous batching, vairāku GPU atbalsts), galvenokārt Linux."
+      },
+      {
+        "jautajums": "Uzņēmums izvēlas lokālu modeli, lai dati nepamestu uzņēmumu, un darbina Ollama. Kura rīcība atbilst šim mērķim?",
+        "varianti": [
+          "Atvērt Ollama portu publiskam internetam, lai kolēģi piekļūtu no mājām",
+          "Sūtīt dokumentus arī uz mākoņa API, lai salīdzinātu atbildes",
+          "Neatvērt Ollama portu publiskam internetam",
+          "Neatjaunināt programmatūru, jo lokāls modelis ir drošs pēc noklusējuma"
+        ],
+        "pareizais": 2,
+        "skaidrojums": "Lokāla modeļa priekšrocība ir tā, ka dati nepamet ierīci vai uzņēmumu, bet drošība ir tava atbildība: Ollama portu nedrīkst atvērt publiskam internetam."
+      }
+    ]
+  },
+  "avoti": {
+    "virsraksts": "Avoti",
+    "saraksts": [
+      { "nosaukums": "NVIDIA GeForce videokartes", "url": "https://www.nvidia.com/en-us/geforce/graphics-cards/" },
+      { "nosaukums": "NVIDIA DGX Spark", "url": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/" },
+      { "nosaukums": "NVIDIA RTX PRO 6000", "url": "https://nvidia.com/rtx-pro-6000" },
+      { "nosaukums": "Apple Mac mini – specifikācijas", "url": "https://www.apple.com/mac-mini/specs/" },
+      { "nosaukums": "Apple Mac Studio – specifikācijas", "url": "https://www.apple.com/mac-studio/specs/" },
+      { "nosaukums": "AMD Radeon AI PRO", "url": "https://www.amd.com/en/products/graphics/workstations/radeon-ai-pro.html" },
+      { "nosaukums": "AMD Ryzen AI Max+ 395", "url": "https://www.amd.com/en/blogs/2025/amd-ryzen-ai-max-395-processor-breakthrough-ai-.html" },
+      { "nosaukums": "Intel GPU arhitektūra", "url": "https://dgpu-docs.intel.com/overview/architecture/gpu-architecture.html" },
+      { "nosaukums": "Ollama", "url": "https://ollama.com" },
+      { "nosaukums": "Ollama modeļu katalogs", "url": "https://ollama.com/library" },
+      { "nosaukums": "Hugging Face modeļi", "url": "https://huggingface.co/models" },
+      { "nosaukums": "llama.cpp (GitHub)", "url": "https://github.com/ggml-org/llama.cpp" },
+      { "nosaukums": "LM Studio", "url": "https://lmstudio.ai" },
+      { "nosaukums": "MLX-LM (GitHub)", "url": "https://github.com/ml-explore/mlx-lm" },
+      { "nosaukums": "vLLM dokumentācija", "url": "https://docs.vllm.ai" },
+      { "nosaukums": "vLLM (GitHub)", "url": "https://github.com/vllm-project/vllm" }
+    ],
+    "piezime": "Avoti pārējiem faktiem (AMD Radeon RX kartes, Intel Arc, NVIDIA Jetson AGX Orin un Thor): [JĀPAPILDINA]"
+  },
+  "kajene": {
+    "teksts": "Saturs: stāvoklis 2026. gada decembrī. Lapa neizmanto sīkdatnes un izsekošanu."
+  }
+}

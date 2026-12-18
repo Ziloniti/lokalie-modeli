@@ -1,0 +1,10 @@
+{
+  // Vietne ir pieejama https://blackprint.uk/lokalie-modeli/
+  // Faili atrodas public/lokalie-modeli/, jo Worker meklē failus pēc pilnā ceļa.
+  "name": "lokalie-modeli",
+  "compatibility_date": "2026-12-16",
+  "assets": { "directory": "./public" },
+  "routes": [
+    { "pattern": "blackprint.uk/lokalie-modeli*", "zone_name": "blackprint.uk" }
+  ]
+}
