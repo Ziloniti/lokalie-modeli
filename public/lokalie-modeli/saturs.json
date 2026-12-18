@@ -14,7 +14,14 @@
     "nokopets": "Nokopēts!",
     "kopesanas_kluda_isa": "Neizdevās",
     "kopesanas_kluda": "Neizdevās nokopēt. Iezīmē tekstu un nokopē to pats.",
-    "piemers": "Piemērs:"
+    "piemers": "Piemērs:",
+    "skatit_tabulu": "Skatīt kā tabulu",
+    "statistika": {
+      "limeni": "atmiņas līmeņi",
+      "ierices": "ierīces",
+      "riki": "rīki",
+      "jautajumi": "jautājumi testā"
+    }
   },
   "navigacija": [
     { "id": "ievads", "teksts": "Ievads" },
@@ -53,7 +60,14 @@
         "bloki": [
           { "p": "Modeļa darbināšanai nepieciešamais atmiņas apjoms galvenokārt ir atkarīgs no parametru skaita un to vērtību skaitliskās precizitātes. Aptuveno modeļa parametru glabāšanai nepieciešamo atmiņas apjomu var aprēķināt pēc formulas:" },
           { "formula": { "kreisa": "Atmiņa (GB) ≈", "skaititajs": "Parametri (B) × Biti", "saucejs": "8", "teksts": "Atmiņa (GB) aptuveni vienāda ar parametru skaitu miljardos, reizinātu ar bitu skaitu un dalītu ar 8." } },
+          { "stabini": {
+            "nosaukums": "Atmiņas apjoms atkarībā no modeļa izmēra un precizitātes",
+            "vieniba": "GB",
+            "serijas": ["16 biti", "8 biti", "4 biti"],
+            "rindas": [["8B", 16, 8, 4], ["32B", 64, 32, 16], ["70B", 140, 70, 35], ["120B", 240, 120, 60]]
+          } },
           { "tabula": {
+            "paslepta": true,
             "nosaukums": "Atmiņas apjoms atkarībā no modeļa izmēra un precizitātes",
             "galvene": ["Modeļa izmērs", "16 biti", "8 biti", "4 biti"],
             "rindas": [
@@ -71,13 +85,29 @@
         "bloki": [
           { "p": "KV Cache (Key-Value Cache) ir atmiņas optimizācijas mehānisms, kas saglabā modeļa iepriekš aprēķinātās uzmanības mehānisma (Attention Mechanism) vērtības, ļaujot izvairīties no atkārtotiem aprēķiniem katra nākamā tokena ģenerēšanas laikā." },
           { "p": "Tas paātrina atbilžu ģenerēšanu, taču palielina atmiņas patēriņu. Jo garāks ir apstrādājamais konteksts, jo vairāk atmiņas parasti nepieciešams." },
-          { "piemers": "Modelis ar 32 000 tokenu kontekstu var izmantot aptuveni astoņas reizes vairāk KV Cache atmiņas nekā tas pats modelis ar 4000 tokenu kontekstu, ja pārējie iestatījumi nemainās." }
+          { "piemers": [
+            { "p": "Modelis ar 32 000 tokenu kontekstu var izmantot aptuveni astoņas reizes vairāk KV Cache atmiņas nekā tas pats modelis ar 4000 tokenu kontekstu, ja pārējie iestatījumi nemainās." },
+            { "stabini": {
+              "nosaukums": "KV Cache atmiņa atkarībā no konteksta garuma (relatīvi)",
+              "vieniba": "×",
+              "serijas": ["Relatīvais atmiņas apjoms"],
+              "rindas": [["4000 tokenu", 1], ["8000 tokenu", 2], ["16 000 tokenu", 4], ["32 000 tokenu", 8]]
+            } }
+          ] }
         ]
       },
       {
         "termins": "Ekspertu maisījums (Mixture of Experts jeb MoE)",
         "bloki": [
           { "p": "MoE ir neironu tīkla arhitektūra, kurā daļa modeļa ir sadalīta vairākos atsevišķos apakštīklos jeb ekspertos. Katra tokena apstrādes laikā maršrutēšanas mehānisms (Router) aktivizē tikai noteiktu ekspertu apakškopu." },
+          { "moe": {
+            "eksperti": 32,
+            "aktivi": 4,
+            "nosaukums": "Shematiska ilustrācija: katram tokenam maršrutētājs aktivizē tikai dažus ekspertus",
+            "aktivs": "aktīvs eksperts",
+            "neaktivs": "neaktīvs eksperts (glabājas atmiņā)",
+            "tokens": "Tokens {n}"
+          } },
           { "p": "Šāda arhitektūra ļauj veidot modeļus ar lielu kopējo parametru skaitu, vienlaikus samazinot katra tokena apstrādei nepieciešamo aprēķinu apjomu. Tomēr visu ekspertu parametru vērtības joprojām ir jāglabā atmiņā vai jāielādē pēc nepieciešamības." },
           { "piemers": "GPT-OSS-20B modelim ir 20,9 miljardi parametru, no kuriem katra tokena apstrādes laikā aktīvi tiek izmantoti 3,6 miljardi. Atbilstošā kvantizācijas formātā modelis var darboties ierīcē ar 16 GB atmiņu." }
         ]
@@ -88,7 +118,14 @@
           { "p": "Atmiņas joslas platums raksturo datu apjomu, kuru iespējams pārsūtīt starp atmiņu un procesoru vienas sekundes laikā. To mēra gigabaitos sekundē (GB/s) vai terabaitos sekundē (TB/s)." },
           { "p": "Valodu modeļu darbības laikā modeļa parametru vērtības tiek atkārtoti nolasītas no atmiņas, tāpēc atmiņas joslas platums ir viens no būtiskākajiem tokenu ģenerēšanas ātruma faktoriem." },
           { "piemers": [
+            { "stabini": {
+              "nosaukums": "Atmiņas joslas platums (GB/s)",
+              "vieniba": "GB/s",
+              "serijas": ["Joslas platums"],
+              "rindas": [["NVIDIA DGX Spark (128 GB)", 273], ["NVIDIA RTX 3090 (24 GB)", 936], ["NVIDIA RTX 5090 (32 GB)", 1792]]
+            } },
             { "tabula": {
+              "paslepta": true,
               "nosaukums": "Ierīču atmiņas apjoms un joslas platums",
               "galvene": ["Ierīce", "Atmiņas apjoms", "Atmiņas joslas platums"],
               "rindas": [
@@ -106,7 +143,18 @@
         "bloki": [
           { "p": "Ja modeļa parametru vērtības pilnībā neietilpst grafiskā procesora (GPU) atmiņā jeb VRAM, daļu modeļa slāņu iespējams izvietot sistēmas operatīvajā atmiņā (RAM), sadalot aprēķinus starp CPU un GPU." },
           { "p": "Šāda pieeja ļauj darbināt lielākus modeļus uz aparatūras ar ierobežotu VRAM apjomu. Tomēr tā parasti samazina tokenu ģenerēšanas ātrumu, jo sistēmas operatīvajai atmiņai ir mazāks joslas platums un datu pārsūtīšana rada papildu aizkavi." },
-          { "piemers": "Datorā ar 24 GB VRAM un 64 GB RAM iespējams darbināt 70B modeli ar 4 bitu kvantizāciju, sadalot modeļa slāņus starp GPU un sistēmas operatīvo atmiņu." }
+          { "piemers": [
+            { "p": "Datorā ar 24 GB VRAM un 64 GB RAM iespējams darbināt 70B modeli ar 4 bitu kvantizāciju, sadalot modeļa slāņus starp GPU un sistēmas operatīvo atmiņu." },
+            { "sadalijums": {
+              "nosaukums": "70B modelis 4 bitos (≈ 35 GB): aptuvens sadalījums",
+              "vieniba": "GB",
+              "dalas": [
+                { "nosaukums": "GPU VRAM (ātra)", "vertiba": 24 },
+                { "nosaukums": "Sistēmas RAM (lēnāka)", "vertiba": 11 }
+              ],
+              "paraksts": "Jo lielāka modeļa daļa atrodas sistēmas RAM, jo lēnāka ir ģenerēšana. Daļa VRAM vajadzīga arī konteksta kešatmiņai."
+            } }
+          ] }
         ]
       },
       {
@@ -196,6 +244,15 @@
     "ierices_piezime": "Izvēlies ražotāju, lai redzētu tā ierīces, kuru atmiņas apjoms atbilst šim līmenim.",
     "skaits": "Parādītas ierīces: {n}",
     "tuksi": "Šim ražotājam šajā līmenī ierīču nav.",
+    "grafiks": {
+      "nosaukums": "Atmiņas apjoms un joslas platums",
+      "x_ass": "Atmiņa (GB, logaritmiskā skala)",
+      "y_ass": "Joslas platums (GB/s)",
+      "izcelts": "{razotajs} ierīces šajā līmenī",
+      "citas": "Citas ierīces",
+      "limenis": "Šī līmeņa diapazons",
+      "paskaidrojums": "Pa labi – vairāk atmiņas (lielāki modeļi), uz augšu – ātrāka ģenerēšana. Līnija nozīmē, ka ierīce pieejama ar dažādu atmiņas apjomu."
+    },
     "svarigi": {
       "etikete": "Svarīgi:",
       "teksts": "modeļi izvēlēti, galvenokārt pieņemot 4 bitu kvantizāciju. Ierīcēs ar vienoto atmiņu, īpaši 8 un 16 GB kategorijā, operētājsistēmas patērētā atmiņa var ierobežot lielāko norādīto modeļu darbināšanu. Modeļa ietilpšana atmiņā arī negarantē pietiekamu darbības ātrumu."
@@ -318,6 +375,7 @@
     "rezultats_limenis": "Atbilstošais atmiņas līmenis (pēc vērtības ar rezervi): {limenis}.",
     "atgadinajums": "Papildus vajag atmiņu konteksta kešatmiņai (KV cache), kas aug līdz ar konteksta garumu. Vienotās atmiņas ierīcēs visu atmiņu modelim atvēlēt nevar – daļu izmanto operētājsistēma.",
     "poga_limenis": "Skatīt līmeni {limenis}",
+    "skala_nosaukums": "Rezultāts atmiņas līmeņu skalā",
     "robezas": [
       { "limenis": "8", "lidz_gb": 8 },
       { "limenis": "16", "lidz_gb": 16 },

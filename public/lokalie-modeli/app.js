@@ -67,14 +67,121 @@
       if (typeof b === 'string') return el('p', null, rich(b));
       if (b.p) return el('p', null, rich(b.p));
       if (b.saraksts) return list(b.saraksts);
+      if (b.tabula && b.tabula.paslepta) return el('details', { class: 'table-details' },
+        el('summary', null, D.ui.skatit_tabulu),
+        table(b.tabula.galvene, b.tabula.rindas, b.tabula.nosaukums));
       if (b.tabula) return table(b.tabula.galvene, b.tabula.rindas, b.tabula.nosaukums);
       if (b.formula) return formula(b.formula);
+      if (b.stabini) return barChart(b.stabini);
+      if (b.moe) return moeDiagram(b.moe);
+      if (b.sadalijums) return splitBar(b.sadalijums);
       if (b.piemers) return el('div', { class: 'example' },
         el('p', { class: 'example-label' }, D.ui.piemers),
         blocks(Array.isArray(b.piemers) ? b.piemers : [b.piemers]));
       return null;
     });
   }
+
+  // ---------- Vizualizācijas ----------
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function sv(tag, attrs, ...children) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined) node.setAttribute(k, String(v));
+    children.flat(Infinity).forEach(c => { if (c !== null && c !== undefined) node.append(c); });
+    return node;
+  }
+
+  const legend = (items) => el('ul', { class: 'legend' }, items.map(i =>
+    el('li', null, el('span', { class: 'swatch ' + i.cls, 'aria-hidden': 'true' }), i.teksts)));
+
+  const withUnit = (v, unit) => fmt(v) + (unit === '×' ? '×' : ' ' + unit);
+
+  // Horizontāli stabiņi; vairākas sērijas = viena toņa secīga skala (16 → 8 → 4 biti).
+  function barChart(c) {
+    const max = Math.max(...c.rindas.flatMap(r => r.slice(1)));
+    const multi = c.serijas.length > 1;
+    return el('figure', { class: 'viz bars' + (multi ? ' multi' : '') },
+      el('figcaption', { class: 'viz-title' }, c.nosaukums),
+      multi ? legend(c.serijas.map((s, i) => ({ teksts: s, cls: 's' + (i + 1) }))) : null,
+      el('div', { class: 'bar-rows' }, c.rindas.map(r => el('div', { class: 'bar-row' },
+        el('div', { class: 'bar-label' }, r[0]),
+        el('div', { class: 'bar-group' }, r.slice(1).map((v, i) => el('div', {
+          class: 'bar-line', title: r[0] + (multi ? ', ' + c.serijas[i] : '') + ': ' + withUnit(v, c.vieniba)
+        },
+          el('span', { class: 'bar ' + (multi ? 's' + (i + 1) : 's2'), style: '--w:' + (v / max * 100).toFixed(2) + '%' }),
+          el('span', { class: 'bar-value' }, multi ? el('span', { class: 'visually-hidden' }, c.serijas[i] + ': ') : null, withUnit(v, c.vieniba))
+        )))
+      )))
+    );
+  }
+
+  // Ekspertu režģis: ik pēc brīža "nākamais tokens" aktivizē citus ekspertus.
+  function moeDiagram(m) {
+    const cells = Array.from({ length: m.eksperti }, () => el('span', { class: 'expert' }));
+    const label = el('p', { class: 'moe-token', 'aria-hidden': 'true' });
+    let token = 0, seed = 7;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    function step() {
+      token++;
+      const on = new Set();
+      while (on.size < m.aktivi) on.add(Math.floor(rnd() * m.eksperti));
+      cells.forEach((c, i) => c.classList.toggle('on', on.has(i)));
+      label.textContent = tpl(m.tokens, { n: token });
+    }
+    step();
+    const fig = el('figure', { class: 'viz moe', role: 'img', 'aria-label': m.nosaukums },
+      el('figcaption', { class: 'viz-title' }, m.nosaukums),
+      legend([{ teksts: m.aktivs, cls: 'cat1' }, { teksts: m.neaktivs, cls: 'idle' }]),
+      el('div', { class: 'experts', 'aria-hidden': 'true' }, cells),
+      label
+    );
+    if (!reducedMotion()) {
+      let timer = null;
+      const io = 'IntersectionObserver' in window ? new IntersectionObserver(([en]) => {
+        clearInterval(timer);
+        if (en.isIntersecting) timer = setInterval(step, 1600);
+      }) : null;
+      if (io) io.observe(fig);
+    }
+    return fig;
+  }
+
+  // Viens sadalīts stabiņš (piem., VRAM + RAM) ar vērtībām segmentos.
+  function splitBar(s) {
+    const total = s.dalas.reduce((a, d) => a + d.vertiba, 0);
+    return el('figure', { class: 'viz split' },
+      el('figcaption', { class: 'viz-title' }, s.nosaukums),
+      legend(s.dalas.map((d, i) => ({ teksts: d.nosaukums, cls: 'cat' + (i + 1) }))),
+      el('div', { class: 'split-bar' }, s.dalas.map((d, i) => el('div', {
+        class: 'seg cat' + (i + 1), style: 'flex:' + d.vertiba, title: d.nosaukums + ': ' + withUnit(d.vertiba, s.vieniba)
+      }, el('span', { class: 'visually-hidden' }, d.nosaukums + ': '), withUnit(d.vertiba, s.vieniba)))),
+      el('p', { class: 'split-total' }, '= ' + withUnit(total, s.vieniba)),
+      s.paraksts ? el('p', { class: 'note' }, rich(s.paraksts)) : null
+    );
+  }
+
+  // Stabiņi izaug, kad nonāk redzeslokā.
+  function animateCharts(root) {
+    const figs = $$('.viz.bars:not(.in)', root);
+    if (reducedMotion() || !('IntersectionObserver' in window)) { figs.forEach(f => f.classList.add('in')); return; }
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+    }), { threshold: .25 });
+    figs.forEach(f => io.observe(f));
+  }
+
+  const HERO_ART = `<svg viewBox="0 0 240 220" aria-hidden="true" focusable="false">
+    <circle class="art-glow" cx="120" cy="110" r="96"/>
+    <g class="art-pins">${[70, 95, 120, 145, 170].map(p =>
+      `<line x1="${p}" y1="22" x2="${p}" y2="42"/><line x1="${p}" y1="178" x2="${p}" y2="198"/><line x1="32" y1="${p - 10}" x2="52" y2="${p - 10}"/><line x1="188" y1="${p - 10}" x2="208" y2="${p - 10}"/>`).join('')}</g>
+    <rect class="art-chip" x="52" y="42" width="136" height="136" rx="20"/>
+    <g>${Array.from({ length: 16 }, (_, i) => {
+      const x = 70 + (i % 4) * 26, y = 60 + Math.floor(i / 4) * 26;
+      const cls = [0, 5, 6, 10, 15].includes(i) ? 'art-cell on' : [3, 9, 12].includes(i) ? 'art-cell mid' : 'art-cell';
+      return `<rect class="${cls}" x="${x}" y="${y}" width="20" height="20" rx="5"/>`;
+    }).join('')}</g>
+  </svg>`;
 
   function startSection(id, title) {
     const sec = document.getElementById(id);
@@ -105,6 +212,7 @@
     renderViktorina();
     renderAvoti();
     renderKajene();
+    animateCharts(document);
 
     if (location.hash) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -131,10 +239,24 @@
     const s = D.ievads, m = D.meta;
     const sec = document.getElementById('ievads');
     sec.setAttribute('aria-labelledby', 'ievads-h1');
+    const st = D.ui.statistika || {};
+    const stats = [
+      [D.limeni.length, st.limeni], [D.ierices.saraksts.length, st.ierices],
+      [D.riki.saraksts.length, st.riki], [D.viktorina.jautajumi.length, st.jautajumi]
+    ].filter(x => x[1]);
+    const art = el('div', { class: 'hero-art' });
+    art.innerHTML = HERO_ART; // statisks, mūsu pašu SVG
     sec.replaceChildren(
-      el('h1', { id: 'ievads-h1' }, m.virsraksts),
-      el('p', { class: 'subtitle' }, rich(m.apakvirsraksts)),
-      el('p', null, el('span', { class: 'badge' }, m.stavoklis)),
+      el('div', { class: 'hero' },
+        el('div', null,
+          el('h1', { id: 'ievads-h1' }, m.virsraksts),
+          el('p', { class: 'subtitle' }, rich(m.apakvirsraksts)),
+          el('p', null, el('span', { class: 'badge' }, m.stavoklis))
+        ),
+        art
+      ),
+      ...(stats.length ? [el('ul', { class: 'stats' }, stats.map(([n, t]) =>
+        el('li', { class: 'stat' }, el('span', { class: 'stat-num' }, n), el('span', { class: 'stat-label' }, t))))] : []),
       el('h2', null, rich(s.virsraksts)),
       el('p', { class: 'lead' }, rich(s.definicija)),
       el('h3', null, s.merki_virsraksts),
@@ -287,12 +409,98 @@
     const v = vendor(state.filter);
     $('#limena-ierices').replaceChildren(
       v.ievads ? el('p', null, rich(v.ievads)) : '',
+      el('figure', { class: 'viz scatter-wrap' },
+        el('figcaption', { class: 'viz-title' }, s.grafiks.nosaukums),
+        legend([
+          { teksts: tpl(s.grafiks.izcelts, { razotajs: state.filter }), cls: 'cat1' },
+          { teksts: s.grafiks.citas, cls: 'dim' },
+          { teksts: s.grafiks.limenis, cls: 'band' }
+        ]),
+        el('div', { class: 'scatter', id: 'limena-grafiks' }),
+        el('p', { class: 'note' }, s.grafiks.paskaidrojums)
+      ),
       el('p', { class: 'note', 'aria-live': 'polite' }, tpl(s.skaits, { n: devs.length })),
       devs.length ? el('div', { class: 'cards' }, devs.map(deviceCard)) : el('p', { class: 'muted' }, s.tuksi),
       v.ekosistema ? el('p', null, el('strong', null, e.ekosistema + ':'), ' ', rich(v.ekosistema)) : '',
       v.avoti ? el('p', { class: 'note' }, e.avoti, ' ', sourceLinks(v.avoti), '.') : ''
     );
+    deviceChart(new Set(devs));
   }
+
+  // Lielākais skaitlis no teksta, piem. "410–546 GB/s" → 546, "204,8 GB/s" → 204.8.
+  const bandwidth = (t) => {
+    const n = (String(t).match(/\d+(?:,\d+)?/g) || []).map(x => parseFloat(x.replace(',', '.')));
+    return n.length ? Math.max(...n) : null;
+  };
+
+  // Izkliedes grafiks: visas ierīces; izceltas izvēlētā ražotāja ierīces šajā līmenī.
+  function deviceChart(highlight) {
+    const box = $('#limena-grafiks');
+    if (!box) return;
+    const g = D.limeni_sadala.grafiks;
+    const W = Math.max(280, box.clientWidth || 600), H = W < 480 ? 250 : 320;
+    const m = { l: 48, r: 14, t: 10, b: 44 };
+    const xMin = 6, xMax = 512, yMax = 2000;
+    const lx = Math.log2(xMin), span = Math.log2(xMax) - lx;
+    const X = v => m.l + (Math.log2(v) - lx) / span * (W - m.l - m.r);
+    const Y = v => H - m.b - v / yMax * (H - m.t - m.b);
+    const [lo, hi] = tierBounds(state.tier);
+    const bx0 = X(Math.max(lo || xMin, xMin)), bx1 = X(hi === null ? xMax : hi);
+
+    const svg = sv('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': g.nosaukums },
+      sv('rect', { class: 'band', x: bx0, y: m.t, width: bx1 - bx0, height: H - m.t - m.b, rx: 6 }),
+      [0, 500, 1000, 1500, 2000].map(v => [
+        sv('line', { class: v ? 'grid' : 'axis', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }),
+        sv('text', { class: 'tick', x: m.l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, String(v))
+      ]),
+      [8, 16, 32, 64, 128, 256].filter(v => W >= 380 || v !== 16 && v !== 64).map(v =>
+        sv('text', { class: 'tick', x: X(v), y: H - m.b + 16, 'text-anchor': 'middle' }, String(v))),
+      sv('text', { class: 'axis-title', x: (m.l + W - m.r) / 2, y: H - 6, 'text-anchor': 'middle' }, g.x_ass),
+      sv('text', { class: 'axis-title', x: 12, y: (m.t + H - m.b) / 2, 'text-anchor': 'middle',
+        transform: `rotate(-90 12 ${(m.t + H - m.b) / 2})` }, g.y_ass)
+    );
+
+    const tip = el('div', { class: 'tip', hidden: true });
+    const showTip = (d, x, y) => {
+      tip.replaceChildren(el('strong', null, d.nosaukums), el('br'), d.atmina + ' · ' + d.joslas_platums);
+      tip.hidden = false;
+      tip.style.left = Math.min(Math.max(x, 90), W - 90) + 'px';
+      tip.style.top = y + 'px';
+    };
+    const hideTip = () => { tip.hidden = true; };
+
+    const all = D.ierices.saraksts.filter(d => bandwidth(d.joslas_platums) !== null);
+    // Izceltās zīmē pēdējās, lai tās būtu virspusē.
+    all.sort((a, b) => highlight.has(a) - highlight.has(b)).forEach(d => {
+      const on = highlight.has(d);
+      const y = Y(Math.min(bandwidth(d.joslas_platums), yMax));
+      const x0 = X(d.atmina_gb[0]), x1 = X(d.atmina_gb[1]);
+      const grp = sv('g', {
+        class: 'pt ' + (on ? 'on' : 'dim'),
+        tabindex: on ? 0 : null, role: on ? 'img' : null,
+        'aria-label': on ? `${d.nosaukums}: ${d.atmina}, ${d.joslas_platums}` : null,
+        'aria-hidden': on ? null : 'true'
+      },
+        x1 - x0 > 1 ? sv('line', { class: 'range', x1: x0, x2: x1, y1: y, y2: y }) : null,
+        x1 - x0 > 1 ? sv('circle', { class: 'dot', cx: x0, cy: y, r: on ? 4 : 3 }) : null,
+        sv('circle', { class: 'dot', cx: x1, cy: y, r: on ? 5 : 4 }),
+        sv('line', { class: 'hit', x1: x0, x2: x1 + .01, y1: y, y2: y })
+      );
+      const show = () => showTip(d, (x0 + x1) / 2, y);
+      grp.addEventListener('pointerenter', show);
+      grp.addEventListener('pointerleave', hideTip);
+      grp.addEventListener('focus', show);
+      grp.addEventListener('blur', hideTip);
+      svg.append(grp);
+    });
+    box.replaceChildren(svg, tip);
+  }
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if (D && $('#limena-grafiks')) renderDevices(); }, 150);
+  });
 
   function deviceCard(d) {
     const e = D.limeni_sadala.etiketes;
@@ -362,6 +570,7 @@
     out.replaceChildren(
       el('p', { class: 'big' }, tpl(k.rezultats_parametri,{ gb: fmt(gb), param: fmt(params), biti: bits })),
       el('p', null, tpl(k.rezultats_rezerve, { gb_rez: fmt(gbRes) })),
+      gauge(k, r, gbRes),
       L ? el('p', null, tpl(k.rezultats_limenis, { limenis: L.nosaukums + ' (' + L.diapazons + ')' })) : '',
       el('p', { class: 'note' }, rich(k.atgadinajums)),
       L ? el('button', {
@@ -372,6 +581,21 @@
           document.getElementById('cilne-' + L.id).focus({ preventScroll: true });
         }
       }, tpl(k.poga_limenis, { limenis: L.nosaukums })) : ''
+    );
+  }
+
+  // Līmeņu skala ar marķieri: kurā līmenī un cik tālu tajā iekrīt rezultāts.
+  function gauge(k, r, gb) {
+    const tiers = k.robezas, i = tiers.indexOf(r);
+    const lo = i > 0 ? tiers[i - 1].lidz_gb : 0, hi = r.lidz_gb === null ? lo * 2 : r.lidz_gb;
+    const frac = Math.min(.96, Math.max(.04, (gb - lo) / (hi - lo)));
+    const left = ((i + frac) / tiers.length * 100).toFixed(2) + '%';
+    const name = id => (D.limeni.find(l => l.id === id) || {}).nosaukums || id;
+    return el('div', { class: 'gauge', role: 'img', 'aria-label': k.skala_nosaukums + ': ≈ ' + fmt(gb) + ' GB, ' + name(r.limenis) },
+      el('div', { class: 'gauge-track', 'aria-hidden': 'true' },
+        tiers.map(t => el('span', { class: 'gauge-seg' + (t === r ? ' on' : '') }, name(t.limenis))),
+        el('span', { class: 'gauge-marker', style: 'left:' + left }, el('span', { class: 'gauge-label' }, '≈ ' + fmt(gb) + ' GB'))
+      )
     );
   }
 
@@ -469,6 +693,7 @@
 
     sec.append(
       el('p', { class: 'progress', id: 'quiz-progress' }),
+      el('div', { class: 'progress-bar', 'aria-hidden': 'true' }, el('span', { id: 'quiz-bar' })),
       el('ol', { class: 'quiz' }, items),
       el('div', { class: 'quiz-result', id: 'quiz-result', role: 'status' })
     );
@@ -505,6 +730,7 @@
     const q = D.viktorina, ui = q.ui, total = q.jautajumi.length;
     const done = state.answers.filter(a => a !== null).length;
     $('#quiz-progress').textContent = tpl(ui.progress, { n: done, kopa: total });
+    $('#quiz-bar').style.width = (done / total * 100) + '%';
 
     const box = $('#quiz-result');
     if (done < total) { box.replaceChildren(); return; }
